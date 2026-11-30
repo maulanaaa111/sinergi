@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCGG Synergy Tracker - Season 8 Meta Companion</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Rajdhani for Gaming Vibes -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for crisp gaming icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        gaming: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e32',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar & subtle gaming animations */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #06b6d4;
+        }
+        .tap-highlight-transparent {
+            -webkit-tap-highlight-color: transparent;
+        }
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(6, 182, 212, 0.5); }
+            50% { border-color: rgba(168, 85, 247, 0.8); }
+        }
+        .glow-card {
+            animation: pulse-border 3s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3 shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 via-purple-600 to-amber-500 p-0.5 shadow-md shadow-cyan-500/20">
+                    <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+                        <i class="fa-solid fa-chess-knight text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400 text-xl"></i>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-gaming font-bold text-xl sm:text-2xl tracking-wide text-white leading-none">
+                            MCGG <span class="text-cyan-400">SYNERGY</span> TRACKER
+                        </h1>
+                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded-full">
+                            S8 Meta
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5">Real-Time Shop Odds & Combo Direction</p>
+                </div>
+            </div>
+
+            <!-- Stats Pill & Reset Button -->
+            <div class="flex items-center gap-2 sm:gap-3 ml-auto sm:ml-0">
+                <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl px-3 py-1.5 flex items-center gap-2">
+                    <span class="text-xs text-slate-400">Total Roll/Pick:</span>
+                    <span id="total-tracked-count" class="font-gaming font-bold text-lg text-amber-400">0</span>
+                </div>
+                <button onclick="openResetModal()" class="bg-rose-500/10 hover:bg-rose-500/20 active:scale-95 text-rose-400 border border-rose-500/30 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>Reset Match</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Shop Roll Odds Reference Bar -->
+    <section class="bg-slate-900/60 border-b border-slate-800/80 px-4 py-2.5">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 no-scrollbar">
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap flex items-center gap-1.5 mr-1">
+                    <i class="fa-solid fa-dice text-cyan-400"></i> Shop Odds Lv:
+                </span>
+                <div id="level-buttons" class="flex items-center gap-1">
+                    <!-- Injected via JS (Lv 3 - Lv 10) -->
+                </div>
+            </div>
+
+            <!-- Gold Drop Percentages Display -->
+            <div id="odds-display" class="grid grid-cols-5 gap-1.5 sm:gap-2 text-center">
+                <!-- 1-Gold -->
+                <div class="bg-slate-800/80 border border-slate-700/60 rounded-lg px-2 py-1 flex flex-col sm:flex-row items-center justify-center sm:gap-1.5">
+                    <span class="text-[11px] font-medium text-slate-300 flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-slate-400 inline-block"></span>1G
+                    </span>
+                    <span id="odd-1g" class="font-gaming font-bold text-sm text-slate-200">55%</span>
+                </div>
+                <!-- 2-Gold -->
+                <div class="bg-slate-800/80 border border-emerald-500/30 rounded-lg px-2 py-1 flex flex-col sm:flex-row items-center justify-center sm:gap-1.5">
+                    <span class="text-[11px] font-medium text-emerald-400 flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>2G
+                    </span>
+                    <span id="odd-2g" class="font-gaming font-bold text-sm text-emerald-300">30%</span>
+                </div>
+                <!-- 3-Gold -->
+                <div class="bg-slate-800/80 border border-sky-500/30 rounded-lg px-2 py-1 flex flex-col sm:flex-row items-center justify-center sm:gap-1.5">
+                    <span class="text-[11px] font-medium text-sky-400 flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-sky-400 inline-block"></span>3G
+                    </span>
+                    <span id="odd-3g" class="font-gaming font-bold text-sm text-sky-300">15%</span>
+                </div>
+                <!-- 4-Gold -->
+                <div class="bg-slate-800/80 border border-purple-500/30 rounded-lg px-2 py-1 flex flex-col sm:flex-row items-center justify-center sm:gap-1.5">
+                    <span class="text-[11px] font-medium text-purple-400 flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-purple-400 inline-block"></span>4G
+                    </span>
+                    <span id="odd-4g" class="font-gaming font-bold text-sm text-purple-300">0%</span>
+                </div>
+                <!-- 5-Gold -->
+                <div class="bg-slate-800/80 border border-amber-500/30 rounded-lg px-2 py-1 flex flex-col sm:flex-row items-center justify-center sm:gap-1.5">
+                    <span class="text-[11px] font-medium text-amber-400 flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>5G
+                    </span>
+                    <span id="odd-5g" class="font-gaming font-bold text-sm text-amber-300">0%</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content Grid -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- LEFT / TOP SECTION: Synergy Counter Grid (7 cols on Desktop) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+            <!-- Controls: Filter Tabs + Search + Custom Synergy -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-md flex flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <!-- Filter Tabs -->
+                    <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+                        <button onclick="setFilter('ALL')" id="tab-ALL" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-500 text-slate-950">
+                            Semua (20)
+                        </button>
+                        <button onclick="setFilter('Faction')" id="tab-Faction" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">
+                            Faction
+                        </button>
+                        <button onclick="setFilter('Role')" id="tab-Role" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">
+                            Role
+                        </button>
+                        <button onclick="setFilter('ACTIVE')" id="tab-ACTIVE" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">
+                            Muncul > 0
+                        </button>
+                    </div>
+
+                    <!-- Quick Search -->
+                    <div class="relative flex-1 min-w-[160px]">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                        <input type="text" id="search-input" oninput="renderSynergies()" placeholder="Cari sinergi..." 
+                            class="w-full bg-slate-950 border border-slate-800 focus:border-cyan-500 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none transition">
+                    </div>
+                </div>
+
+                <!-- Tip & Custom Synergy Add -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                    <p class="text-[11px] text-slate-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-hand-pointer text-cyan-400"></i>
+                        <span>Tap kartu untuk <strong class="text-cyan-400">+1</strong>. Klik <strong class="text-rose-400">Tabrak</strong> jika diambil musuh.</span>
+                    </p>
+                    
+                    <!-- Custom Synergy Quick Add -->
+                    <form onsubmit="addCustomSynergy(event)" class="flex items-center gap-1.5">
+                        <input type="text" id="custom-syn-name" placeholder="+ Sinergi baru..." maxlength="18"
+                            class="bg-slate-950 border border-slate-800 focus:border-purple-500 rounded-lg px-2.5 py-1 text-xs text-slate-200 placeholder-slate-500 w-32 sm:w-36 focus:outline-none">
+                        <select id="custom-syn-type" class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-xs text-slate-300 focus:outline-none">
+                            <option value="Faction">Faction</option>
+                            <option value="Role">Role</option>
+                        </select>
+                        <button type="submit" class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold px-2.5 py-1 rounded-lg transition cursor-pointer">
+                            Add
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Synergies Grid -->
+            <div id="synergy-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                <!-- Synergy Cards injected via JS -->
+            </div>
+        </div>
+
+        <!-- RIGHT / BOTTOM SECTION: Smart Arah Build & Rekomendasi Combo Engine (5 cols on Desktop) -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl sticky top-20">
+                <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-800">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                            <i class="fa-solid fa-compass text-base"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-gaming font-bold text-lg text-white tracking-wide leading-tight">
+                                ARAH BUILD & COMBO META
+                            </h2>
+                            <p class="text-[11px] text-slate-400">Rekomendasi real-time anti-tabrak</p>
+                        </div>
+                    </div>
+                    <span id="engine-status-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                        LIVE CALC
+                    </span>
+                </div>
+
+                <!-- Top 3 Recommendations Container -->
+                <div id="recommendations-list" class="flex flex-col gap-3.5">
+                    <!-- Combo Cards injected via JS -->
+                </div>
+
+                <!-- Lobby Synergy Distribution Mini Summary -->
+                <div class="mt-4 pt-3.5 border-t border-slate-800">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
+                        <span>Top 4 Sinergi Muncul di Shop</span>
+                        <span class="text-[10px] font-normal text-slate-500">Persentase Kemunculan</span>
+                    </h3>
+                    <div id="top-synergies-bars" class="flex flex-col gap-2">
+                        <!-- Progress bars injected via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Custom Confirmation Modal for Reset Match (No native confirm/alert!) -->
+    <div id="reset-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl transform transition-all">
+            <div class="flex items-center gap-3 text-rose-400 mb-3">
+                <div class="w-10 h-10 rounded-full bg-rose-500/15 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 class="font-gaming font-bold text-xl text-white">Reset Data Match?</h3>
+            </div>
+            <p class="text-sm text-slate-300 mb-5 leading-relaxed">
+                Semua hitungan kemunculan sinergi dan status <span class="text-rose-400 font-semibold">Ditabrak Musuh</span> akan dikembalikan ke 0 untuk match baru.
+            </p>
+            <div class="flex items-center justify-end gap-2.5">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+                    Batal
+                </button>
+                <button onclick="confirmResetMatch()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/20 transition cursor-pointer">
+                    Ya, Reset Match
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // ==========================================
+        // 1. DATA & KONFIGURASI MCGG SEASON 8
+        // ==========================================
+        const STORAGE_KEY = 'mcgg_s8_tracker_state_v1';
+
+        const DEFAULT_SYNERGIES = [
+            // Factions (10)
+            { id: 'fairy_tail', name: 'FAIRY TAIL', type: 'Faction', icon: 'fa-dragon', count: 0, contested: false },
+            { id: 'dragonslayer', name: 'Dragonslayer', type: 'Faction', icon: 'fa-fire-flame-curved', count: 0, contested: false },
+            { id: 'dawnbringer', name: 'Dawnbringer', type: 'Faction', icon: 'fa-sun', count: 0, contested: false },
+            { id: 'frostrider', name: 'Frostrider', type: 'Faction', icon: 'fa-snowflake', count: 0, contested: false },
+            { id: 'titan', name: 'Titan', type: 'Faction', icon: 'fa-mountain', count: 0, contested: false },
+            { id: 'spectre', name: 'SPECTRE', type: 'Faction', icon: 'fa-ghost', count: 0, contested: false },
+            { id: 'shadeweaver', name: 'Shadeweaver', type: 'Faction', icon: 'fa-moon', count: 0, contested: false },
+            { id: 'echomancer', name: 'Echomancer', type: 'Faction', icon: 'fa-wave-square', count: 0, contested: false },
+            { id: 'starbelle', name: 'Starbelle', type: 'Faction', icon: 'fa-star', count: 0, contested: false },
+            { id: 'mistbender', name: 'Mistbender', type: 'Faction', icon: 'fa-cloud', count: 0, contested: false },
+            
+            // Roles (10)
+            { id: 'weapons_master', name: 'Weapons Master', type: 'Role', icon: 'fa-khanda', count: 0, contested: false },
+            { id: 'deadeye', name: 'Deadeye', type: 'Role', icon: 'fa-crosshairs', count: 0, contested: false },
+            { id: 'stargazer', name: 'Stargazer', type: 'Role', icon: 'fa-eye', count: 0, contested: false },
+            { id: 'swiftblade', name: 'Swiftblade', type: 'Role', icon: 'fa-bolt', count: 0, contested: false },
+            { id: 'bruiser', name: 'Bruiser', type: 'Role', icon: 'fa-hand-fist', count: 0, contested: false },
+            { id: 'mage', name: 'Mage', type: 'Role', icon: 'fa-wand-sparkles', count: 0, contested: false },
+            { id: 'defender', name: 'Defender', type: 'Role', icon: 'fa-shield-halved', count: 0, contested: false },
+            { id: 'dauntless', name: 'Dauntless', type: 'Role', icon: 'fa-helmet-safety', count: 0, contested: false },
+            { id: 'phasewarper', name: 'Phasewarper', type: 'Role', icon: 'fa-portal-enter', count: 0, contested: false },
+            { id: 'scavenger', name: 'Scavenger', type: 'Role', icon: 'fa-coins', count: 0, contested: false }
+        ];
+
+        // Pre-configured Meta Combos Season 8
+        const META_COMBOS = [
+            {
+                id: 'combo_dragon_spectre',
+                name: 'Dragonslayer + SPECTRE',
+                synergies: ['dragonslayer', 'spectre', 'swiftblade'],
+                coreSynergies: ['dragonslayer', 'spectre'],
+                carry: 'Ling, Kimmy, Valentina',
+                commander: 'Ling / Vale / Kagura',
+                rollLevel: 'Lv. 8 - 9 (Fast 8)',
+                tip: 'Tahan ekonomi di early pakai hero murahan, push ke Lv. 8 secepatnya untuk cari Ling & Valentina.'
+            },
+            {
+                id: 'combo_ft_wm',
+                name: 'FAIRY TAIL + Weapons Master',
+                synergies: ['fairy_tail', 'weapons_master', 'bruiser'],
+                coreSynergies: ['fairy_tail', 'weapons_master'],
+                carry: 'Erza Scarlet, Natsu, Thamuz',
+                commander: 'Chou / Asta / Zilong',
+                rollLevel: 'Lv. 7 - 8 (Tempo)',
+                tip: 'Fokus item Lifesteal & Attack Speed untuk Erza. Aktifkan 6 FAIRY TAIL + 4 Weapons Master untuk sustain tinggi.'
+            },
+            {
+                id: 'combo_dawn_defender',
+                name: 'Dawnbringer + Defender',
+                synergies: ['dawnbringer', 'defender', 'dauntless'],
+                coreSynergies: ['dawnbringer', 'defender'],
+                carry: 'Terizla, Thamuz, Tigreal',
+                commander: 'Johnson / Angela / Belerick',
+                rollLevel: 'Lv. 7 (Mid Reroll)',
+                tip: 'Sangat kuat menahan physical burst. Kumpulkan item Armor & HP regen di frontline agar musuh kehabisan waktu.'
+            },
+            {
+                id: 'combo_frost_deadeye',
+                name: 'Frostrider + Deadeye',
+                synergies: ['frostrider', 'deadeye', 'defender'],
+                coreSynergies: ['frostrider', 'deadeye'],
+                carry: 'Irithel, Miya, Aurora',
+                commander: 'Wanwan / Miya /Layla',
+                rollLevel: 'Lv. 6 - 7 (Reroll Bintang 3)',
+                tip: 'Reroll agresif di Lv. 6-7 untuk Irithel *3. Efek freeze Frostrider bikin Irithel bebas menembak dari belakang.'
+            },
+            {
+                id: 'combo_dauntless_stargazer',
+                name: 'Dauntless + Stargazer',
+                synergies: ['dauntless', 'stargazer', 'mage'],
+                coreSynergies: ['dauntless', 'stargazer'],
+                carry: 'Xavier, Novaria, Gatotkaca',
+                commander: 'Vale / Eudora / Gord',
+                rollLevel: 'Lv. 8 (Magic Burst)',
+                tip: 'Gunakan Dauntless sebagai tembok tebal di depan sementara Stargazer + Mage spam skill area dari pojok.'
+            },
+            {
+                id: 'combo_shade_swift',
+                name: 'Shadeweaver + Swiftblade',
+                synergies: ['shadeweaver', 'swiftblade', 'phasewarper'],
+                coreSynergies: ['shadeweaver', 'swiftblade'],
+                carry: 'Hayabusa, Helcurt, Benedetta',
+                commander: 'Ling / Karina / Fanny',
+                rollLevel: 'Lv. 7 - 8 (Assassin Dive)',
+                tip: 'Cek posisi carry musuh tiap ronde! Arahkan lompatan Swiftblade langsung ke belakang formasi lawan.'
+            },
+            {
+                id: 'combo_echo_mage',
+                name: 'Echomancer + Mage',
+                synergies: ['echomancer', 'mage', 'starbelle'],
+                coreSynergies: ['echomancer', 'mage'],
+                carry: 'Lunox, Kagura, Odette',
+                commander: 'Angela / Kagura / Nana',
+                rollLevel: 'Lv. 8 (Double Cast)',
+                tip: 'Prioritaskan item Mana Regen (Enchanted Talisman) & Magic Power agar efek pantulan skill Echomancer maksimal.'
+            },
+            {
+                id: 'combo_titan_bruiser',
+                name: 'Titan + Bruiser',
+                synergies: ['titan', 'bruiser', 'scavenger'],
+                coreSynergies: ['titan', 'bruiser'],
+                carry: 'Aldous, Badang, Minotaur',
+                commander: 'Chou / Paquito / Masha',
+                rollLevel: 'Lv. 6 - 7 (Early Snowball)',
+                tip: 'Manfaatkan Scavenger di early game untuk panen gold gratis, lalu snowball dengan stun berantai Bruiser.'
+            },
+            {
+                id: 'combo_mist_phase',
+                name: 'Mistbender + Phasewarper',
+                synergies: ['mistbender', 'phasewarper', 'starbelle'],
+                coreSynergies: ['mistbender', 'phasewarper'],
+                carry: 'Nolan, Joy, Luo Yi',
+                commander: 'Nolan / Lunox / Guinevere',
+                rollLevel: 'Lv. 8 - 9 (Late Scaling)',
+                tip: 'Sinergi fleksibel untuk late game. Simpan item magic/hybrid dan pivot ke hero 4-5 gold yang paling cepat muncul.'
+            }
+        ];
+
+        // Shop Roll Odds by Commander Level (Lv 3 to Lv 10)
+        const SHOP_ODDS = {
+            3:  [55, 30, 15, 0,  0],
+            4:  [40, 35, 20, 5,  0],
+            5:  [30, 35, 25, 10, 0],
+            6:  [20, 30, 35, 13, 2],
+            7:  [15, 25, 35, 20, 5],
+            8:  [10, 20, 30, 30, 10],
+            9:  [5,  15, 25, 35, 20],
+            10: [5,  10, 15, 40, 30]
+        };
+
+        // ==========================================
+        // 2. APPLICATION STATE
+        // ==========================================
+        let appState = {
+            synergies: JSON.parse(JSON.stringify(DEFAULT_SYNERGIES)),
+            selectedLevel: 6,
+            activeFilter: 'ALL'
+        };
+
+        // Load from localStorage if available
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && Array.isArray(parsed.synergies)) {
+                        appState.synergies = parsed.synergies;
+                    }
+                    if (parsed && parsed.selectedLevel) {
+                        appState.selectedLevel = parsed.selectedLevel;
+                    }
+                }
+            } catch (e) {
+                console.error('Gagal memuat data localStorage:', e);
+            }
+        }
+
+        // Save to localStorage
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    synergies: appState.synergies,
+                    selectedLevel: appState.selectedLevel
+                }));
+            } catch (e) {
+                console.error('Gagal menyimpan data localStorage:', e);
+            }
+        }
+
+        // ==========================================
+        // 3. SHOP ROLL ODDS LOGIC
+        // ==========================================
+        function renderLevelButtons() {
+            const container = document.getElementById('level-buttons');
+            container.innerHTML = '';
+            for (let lv = 3; lv <= 10; lv++) {
+                const isSelected = appState.selectedLevel === lv;
+                const btn = document.createElement('button');
+                btn.textContent = `Lv.${lv}`;
+                btn.onclick = () => selectLevel(lv);
+                btn.className = `px-2.5 py-1 rounded-lg text-xs font-gaming font-bold transition cursor-pointer ${
+                    isSelected 
+                    ? 'bg-cyan-500 text-slate-950 shadow-sm shadow-cyan-500/40' 
+                    : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white'
+                }`;
+                container.appendChild(btn);
+            }
+            updateOddsDisplay();
+        }
+
+        function selectLevel(lv) {
+            appState.selectedLevel = lv;
+            saveState();
+            renderLevelButtons();
+        }
+
+        function updateOddsDisplay() {
+            const odds = SHOP_ODDS[appState.selectedLevel] || SHOP_ODDS[6];
+            document.getElementById('odd-1g').textContent = `${odds[0]}%`;
+            document.getElementById('odd-2g').textContent = `${odds[1]}%`;
+            document.getElementById('odd-3g').textContent = `${odds[2]}%`;
+            document.getElementById('odd-4g').textContent = `${odds[3]}%`;
+            document.getElementById('odd-5g').textContent = `${odds[4]}%`;
+        }
+
+        // ==========================================
+        // 4. SYNERGY COUNTER & INTERACTION LOGIC
+        // ==========================================
+        function getTotalCount() {
+            return appState.synergies.reduce((sum, s) => sum + s.count, 0);
+        }
+
+        function incrementSynergy(id, event) {
+            if (event) event.stopPropagation();
+            const syn = appState.synergies.find(s => s.id === id);
+            if (syn) {
+                syn.count += 1;
+                saveState();
+                updateUI();
+            }
+        }
+
+        function decrementSynergy(id, event) {
+            if (event) event.stopPropagation();
+            const syn = appState.synergies.find(s => s.id === id);
+            if (syn && syn.count > 0) {
+                syn.count -= 1;
+                saveState();
+                updateUI();
+            }
+        }
+
+        function toggleContested(id, event) {
+            if (event) event.stopPropagation();
+            const syn = appState.synergies.find(s => s.id === id);
+            if (syn) {
+                syn.contested = !syn.contested;
+                saveState();
+                updateUI();
+                showToast(
+                    syn.contested 
+                        ? `⚠️ ${syn.name} ditandai DITABRAK musuh!` 
+                        : `✅ ${syn.name} kembali AMAN (Uncontested)`,
+                    syn.contested ? 'warning' : 'success'
+                );
+            }
+        }
+
+        function addCustomSynergy(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById('custom-syn-name');
+            const typeInput = document.getElementById('custom-syn-type');
+            const rawName = nameInput.value.trim();
+            
+            if (!rawName) return;
+
+            const id = 'custom_' + rawName.toLowerCase().replace(/[^a-z0-9]/g, '_') + '_' + Date.now().toString().slice(-4);
+            appState.synergies.unshift({
+                id: id,
+                name: rawName,
+                type: typeInput.value,
+                icon: typeInput.value === 'Faction' ? 'fa-shield-cat' : 'fa-crosshairs',
+                count: 1,
+                contested: false,
+                isCustom: true
+            });
+
+            nameInput.value = '';
+            saveState();
+            updateUI();
+            showToast(`Sinergi "${rawName}" ditambahkan (+1)!`, 'success');
+        }
+
+        function setFilter(filter) {
+            appState.activeFilter = filter;
+            document.querySelectorAll('.filter-tab').forEach(btn => {
+                btn.className = 'filter-tab px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white cursor-pointer';
+            });
+            const activeBtn = document.getElementById(`tab-${filter}`);
+            if (activeBtn) {
+                activeBtn.className = 'filter-tab px-3 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-500 text-slate-950 cursor-pointer';
+            }
+            renderSynergies();
+        }
+
+        function renderSynergies() {
+            const grid = document.getElementById('synergy-grid');
+            const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+            const totalCount = getTotalCount();
+
+            document.getElementById('total-tracked-count').textContent = totalCount;
+
+            // Filter synergies
+            const filtered = appState.synergies.filter(s => {
+                const matchesSearch = s.name.toLowerCase().includes(searchQuery);
+                if (!matchesSearch) return false;
+                if (appState.activeFilter === 'Faction') return s.type === 'Faction';
+                if (appState.activeFilter === 'Role') return s.type === 'Role';
+                if (appState.activeFilter === 'ACTIVE') return s.count > 0;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-slate-900/50 border border-slate-800 rounded-2xl p-8 text-center">
+                        <i class="fa-solid fa-ghost text-3xl text-slate-600 mb-2"></i>
+                        <p class="text-sm text-slate-400">Tidak ada sinergi yang cocok dengan filter saat ini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(syn => {
+                const percentage = totalCount > 0 ? ((syn.count / totalCount) * 100).toFixed(1) : '0.0';
+                const isHigh = parseFloat(percentage) >= 12 && syn.count >= 2;
+                
+                // Dynamic card border & background based on state
+                let cardClasses = 'bg-slate-900 border-slate-800 hover:border-slate-600';
+                if (syn.contested) {
+                    cardClasses = 'bg-rose-950/30 border-rose-500/50 hover:border-rose-400';
+                } else if (isHigh) {
+                    cardClasses = 'bg-slate-900 border-cyan-500/60 shadow-md shadow-cyan-500/10';
+                } else if (syn.count > 0) {
+                    cardClasses = 'bg-slate-900 border-purple-500/40';
+                }
+
+                const typeBadgeClass = syn.type === 'Faction' 
+                    ? 'bg-purple-500/15 text-purple-300 border-purple-500/30' 
+                    : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
+
+                return `
+                <div onclick="incrementSynergy('${syn.id}', event)" 
+                     class="${cardClasses} border rounded-2xl p-3 transition-all duration-150 select-none cursor-pointer active:scale-[0.98] tap-highlight-transparent flex flex-col justify-between gap-2.5 relative overflow-hidden group">
+                    
+                    <!-- Top Row: Badge & Contested Toggle -->
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border rounded-md ${typeBadgeClass}">
+                            ${syn.type}
+                        </span>
+                        
+                        <button onclick="toggleContested('${syn.id}', event)" 
+                                title="Tandai jika ditabrak 2+ musuh di lobby"
+                                class="px-2 py-0.5 rounded-md text-[10px] font-bold transition flex items-center gap-1 cursor-pointer ${
+                                    syn.contested 
+                                    ? 'bg-rose-500 text-white shadow-sm shadow-rose-500/40' 
+                                    : 'bg-slate-800 text-slate-400 hover:bg-rose-500/20 hover:text-rose-300'
+                                }">
+                            <i class="fa-solid ${syn.contested ? 'fa-triangle-exclamation' : 'fa-users-slash'}"></i>
+                            <span>${syn.contested ? 'DITABRAK' : 'Tabrak'}</span>
+                        </button>
+                    </div>
+
+                    <!-- Middle Row: Synergy Name & Percentage -->
+                    <div class="my-0.5">
+                        <div class="flex items-center gap-1.5">
+                            <i class="fa-solid ${syn.icon} text-xs ${syn.contested ? 'text-rose-400' : 'text-amber-400'}"></i>
+                            <h3 class="font-gaming font-bold text-base sm:text-lg text-white truncate leading-tight" title="${syn.name}">
+                                ${syn.name}
+                            </h3>
+                        </div>
+                        <div class="flex items-baseline justify-between mt-1">
+                            <span class="text-xs text-slate-400">Muncul:</span>
+                            <span class="font-gaming font-bold text-sm ${syn.contested ? 'text-rose-400' : (isHigh ? 'text-cyan-400' : 'text-slate-300')}">
+                                ${percentage}%
+                            </span>
+                        </div>
+                        <!-- Mini Progress Bar -->
+                        <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden mt-1">
+                            <div class="h-full rounded-full transition-all duration-300 ${
+                                syn.contested ? 'bg-rose-500' : (isHigh ? 'bg-gradient-to-r from-cyan-400 to-purple-500' : 'bg-purple-500')
+                            }" style="width: ${Math.min(100, parseFloat(percentage) * 2.5)}%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Row: Counter Controls (- / Count / +) -->
+                    <div class="flex items-center justify-between bg-slate-950/90 border border-slate-800/80 rounded-xl p-1">
+                        <button onclick="decrementSynergy('${syn.id}', event)" 
+                                class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-300 flex items-center justify-center transition cursor-pointer ${syn.count === 0 ? 'opacity-40' : ''}">
+                            <i class="fa-solid fa-minus text-xs"></i>
+                        </button>
+                        
+                        <div class="flex flex-col items-center">
+                            <span class="font-gaming font-bold text-xl leading-none ${syn.count > 0 ? 'text-white' : 'text-slate-500'}">
+                                ${syn.count}
+                            </span>
+                        </div>
+
+                        <button onclick="incrementSynergy('${syn.id}', event)" 
+                                class="w-8 h-8 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 active:bg-cyan-500 text-cyan-300 hover:text-white flex items-center justify-center transition cursor-pointer">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 5. SMART ARAH BUILD & COMBO ENGINE
+        // ==========================================
+        function calculateComboRecommendations() {
+            const totalCount = getTotalCount();
+            const synMap = {};
+            appState.synergies.forEach(s => { synMap[s.id] = s; });
+
+            const scoredCombos = META_COMBOS.map(combo => {
+                let rawScore = 0;
+                let maxPossible = 0;
+                let contestedSynergies = [];
+                let matchedSynergies = [];
+
+                combo.synergies.forEach((synId, index) => {
+                    const syn = synMap[synId];
+                    if (!syn) return;
+
+                    // Core synergies carry higher weight (1.5x) than secondary flex synergy (1.0x)
+                    const weight = index < 2 ? 1.5 : 1.0;
+                    const pct = totalCount > 0 ? (syn.count / totalCount) * 100 : 0;
+
+                    if (syn.count > 0) {
+                        matchedSynergies.push({ name: syn.name, count: syn.count, pct: pct.toFixed(0), contested: syn.contested });
+                    }
+
+                    if (syn.contested) {
+                        contestedSynergies.push(syn.name);
+                        // Heavy penalty if core synergy is contested!
+                        rawScore -= (25 * weight);
+                    } else {
+                        // Reward count & percentage
+                        rawScore += (syn.count * 12 * weight) + (pct * 1.2 * weight);
+                        // Bonus for uncontested open lane when at least 1 unit is found
+                        if (syn.count > 0) rawScore += (10 * weight);
+                    }
+                    maxPossible += 100;
+                });
+
+                // Normalize into a user-friendly Match Score (0% - 99%)
+                let matchScore = 0;
+                if (totalCount === 0) {
+                    // Default baseline score before match starts
+                    matchScore = 50;
+                } else {
+                    matchScore = Math.max(5, Math.min(99, Math.round(35 + (rawScore * 0.65))));
+                }
+
+                return {
+                    ...combo,
+                    matchScore,
+                    contestedSynergies,
+                    matchedSynergies,
+                    isContested: contestedSynergies.length > 0
+                };
+            });
+
+            // Sort by highest matchScore descending
+            return scoredCombos.sort((a, b) => b.matchScore - a.matchScore);
+        }
+
+        function renderRecommendations() {
+            const container = document.getElementById('recommendations-list');
+            const totalCount = getTotalCount();
+            const rankedCombos = calculateComboRecommendations();
+            const top3 = rankedCombos.slice(0, 3);
+
+            container.innerHTML = top3.map((combo, idx) => {
+                const isRank1 = idx === 0 && totalCount > 0;
+                
+                // Styling per rank & contested status
+                let borderClass = 'border-slate-800 bg-slate-950/70';
+                let rankBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-300">#${idx + 1} OPSI</span>`;
+                
+                if (combo.isContested) {
+                    borderClass = 'border-rose-500/50 bg-rose-950/20';
+                    rankBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">⚠️ DITABRAK! PIVOT</span>`;
+                } else if (isRank1) {
+                    borderClass = 'border-cyan-500/70 bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950/30 glow-card';
+                    rankBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-gradient-to-r from-cyan-500 to-purple-500 text-slate-950">🔥 #1 ARAH TERBAIK</span>`;
+                } else if (idx === 1 && totalCount > 0) {
+                    borderClass = 'border-purple-500/40 bg-slate-950/80';
+                    rankBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-500/20 text-purple-300">#2 ALTERNATIF</span>`;
+                }
+
+                // Score pill color
+                let scoreColor = 'text-cyan-400';
+                if (combo.isContested) scoreColor = 'text-rose-400';
+                else if (combo.matchScore >= 80) scoreColor = 'text-emerald-400';
+                else if (combo.matchScore >= 60) scoreColor = 'text-amber-400';
+
+                // Matched synergy tags
+                const tagsHtml = combo.matchedSynergies.length > 0 
+                    ? combo.matchedSynergies.map(m => `
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                            m.contested 
+                            ? 'bg-rose-500/20 text-rose-300 line-through' 
+                            : 'bg-cyan-500/15 text-cyan-300'
+                        }">
+                            ${m.name} (${m.count}x)
+                        </span>
+                    `).join('')
+                    : `<span class="text-[10px] text-slate-500 italic">Belum ada hero sinergi ini yang di-tap</span>`;
+
+                return `
+                <div class="border ${borderClass} rounded-xl p-3.5 transition-all">
+                    <!-- Header: Rank Badge & Match Score -->
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        ${rankBadge}
+                        <div class="flex items-center gap-1">
+                            <span class="text-[10px] text-slate-400 uppercase font-semibold">Match:</span>
+                            <span class="font-gaming font-bold text-lg ${scoreColor}">${combo.matchScore}%</span>
+                        </div>
+                    </div>
+
+                    <!-- Combo Name -->
+                    <h3 class="font-gaming font-bold text-lg text-white leading-snug mb-1">
+                        ${combo.name}
+                    </h3>
+
+                    <!-- Contested Warning Banner if applicable -->
+                    ${combo.isContested ? `
+                        <div class="bg-rose-500/15 border border-rose-500/30 rounded-lg px-2.5 py-1.5 mb-2 text-[11px] text-rose-200 flex items-center gap-1.5">
+                            <i class="fa-solid fa-triangle-exclamation text-rose-400"></i>
+                            <span><strong>${combo.contestedSynergies.join(', ')}</strong> ditabrak musuh! Pertimbangkan pivot ke opsi lain.</span>
+                        </div>
+                    ` : ''}
+
+                    <!-- Tracked Synergy Pills -->
+                    <div class="flex flex-wrap gap-1 mb-2.5">
+                        ${tagsHtml}
+                    </div>
+
+                    <!-- Core Details Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs bg-slate-900/90 border border-slate-800/80 rounded-lg p-2.5 mb-2">
+                        <div>
+                            <span class="text-slate-400 text-[10px] block uppercase">Core Carry</span>
+                            <span class="text-amber-300 font-semibold">${combo.carry}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 text-[10px] block uppercase">Commander & Timing</span>
+                            <span class="text-purple-300 font-semibold">${combo.commander}</span>
+                        </div>
+                    </div>
+
+                    <!-- Early/Mid Game Tip -->
+                    <div class="flex items-start gap-1.5 text-[11px] text-slate-300 leading-relaxed">
+                        <i class="fa-solid fa-lightbulb text-amber-400 mt-0.5 shrink-0"></i>
+                        <span>${combo.tip}</span>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            renderTopSynergyBars(totalCount);
+        }
+
+        function renderTopSynergyBars(totalCount) {
+            const container = document.getElementById('top-synergies-bars');
+            const sorted = [...appState.synergies]
+                .filter(s => s.count > 0)
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 4);
+
+            if (sorted.length === 0) {
+                container.innerHTML = `
+                    <p class="text-xs text-slate-500 text-center py-2">
+                        Tap kartu sinergi di sebelah kiri setiap kali hero muncul di shop untuk melihat persentase lobby.
+                    </p>
+                `;
+                return;
+            }
+
+            container.innerHTML = sorted.map(s => {
+                const pct = ((s.count / totalCount) * 100).toFixed(1);
+                return `
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="w-28 truncate font-medium ${s.contested ? 'text-rose-400 line-through' : 'text-slate-200'}">
+                        ${s.name}
+                    </span>
+                    <div class="flex-1 h-2 bg-slate-950 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full ${s.contested ? 'bg-rose-500' : 'bg-gradient-to-r from-cyan-400 to-purple-500'}" style="width: ${pct}%"></div>
+                    </div>
+                    <span class="w-16 text-right font-gaming font-bold ${s.contested ? 'text-rose-400' : 'text-cyan-400'}">
+                        ${pct}% (${s.count})
+                    </span>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 6. MODAL & TOAST HELPERS
+        // ==========================================
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetMatch() {
+            appState.synergies = JSON.parse(JSON.stringify(DEFAULT_SYNERGIES));
+            saveState();
+            closeResetModal();
+            updateUI();
+            showToast('Match baru dimulai! Semua hitungan di-reset ke 0.', 'info');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let colors = 'bg-slate-800 border-cyan-500/50 text-slate-100';
+            if (type === 'warning') colors = 'bg-rose-950 border-rose-500 text-rose-100';
+            if (type === 'success') colors = 'bg-emerald-950 border-emerald-500 text-emerald-100';
+
+            toast.className = `${colors} border px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<span>${message}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        // ==========================================
+        // 7. MASTER RENDER & INIT
+        // ==========================================
+        function updateUI() {
+            renderSynergies();
+            renderRecommendations();
+        }
+
+        window.onload = function() {
+            loadState();
+            renderLevelButtons();
+            updateUI();
+        };
+    </script>
+</body>
+</html>
